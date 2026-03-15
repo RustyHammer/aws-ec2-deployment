@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Script d'initialisation d'une instance EC2 Amazon Linux 2
-# Execute une seule fois apres la creation de l'instance
+# EC2 Amazon Linux 2 instance initialization script
+# Run once after creating the instance
 # Usage: ssh ec2-user@<IP> < setup-ec2.sh
 
 set -euo pipefail
 
-echo "=== Mise a jour du systeme ==="
+echo "=== Updating the system ==="
 sudo yum update -y
 
-echo "=== Installation de Docker ==="
+echo "=== Installing Docker ==="
 sudo yum install -y docker
 sudo systemctl start docker
 sudo systemctl enable docker
 
-# Ajouter ec2-user au groupe docker pour eviter d'utiliser sudo
+# Add ec2-user to the docker group to avoid using sudo
 sudo usermod -aG docker ec2-user
 
-echo "=== Installation de Docker Compose ==="
+echo "=== Installing Docker Compose ==="
 COMPOSE_VERSION="v2.24.0"
 sudo curl -SL "https://github.com/docker/compose/releases/download/${COMPOSE_VERSION}/docker-compose-linux-x86_64" \
     -o /usr/local/bin/docker-compose
@@ -26,6 +26,6 @@ echo "=== Verification ==="
 docker --version
 docker-compose --version
 
-echo "=== Setup termine ==="
-echo "IMPORTANT: Deconnectez-vous et reconnectez-vous pour que le groupe docker soit pris en compte"
-echo "Commande: exit puis ssh ec2-user@<IP>"
+echo "=== Setup complete ==="
+echo "IMPORTANT: Log out and log back in for the docker group to take effect"
+echo "Command: exit then ssh ec2-user@<IP>"

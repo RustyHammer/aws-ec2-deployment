@@ -1,9 +1,9 @@
-# Deploiement AWS EC2
+# AWS EC2 Deployment
 
-Scripts et documentation pour deployer une application conteneurisee sur AWS EC2.
+Scripts and documentation for deploying a containerized application on AWS EC2.
 
-> Projet realise dans le cadre du [DevOps Bootcamp TechWorld with Nana](https://www.techworld-with-nana.com/) (2025).
-> L'implementation, la documentation et les ameliorations sont mon travail personnel.
+> Project built as a hands-on exercise during the [DevOps Bootcamp by TechWorld with Nana](https://www.techworld-with-nana.com/) (2025).
+> Implementation, documentation and improvements are my own work.
 
 ---
 
@@ -11,7 +11,7 @@ Scripts et documentation pour deployer une application conteneurisee sur AWS EC2
 
 ```mermaid
 graph TB
-    subgraph "Poste Developpeur / Jenkins"
+    subgraph "Developer Workstation / Jenkins"
         DEV[CI/CD Pipeline]
     end
 
@@ -35,82 +35,82 @@ graph TB
     SG -->|Port 8080 App| EC2
 ```
 
-## Structure du projet
+## Project Structure
 
 ```
 .
 ├── scripts/
-│   ├── setup-ec2.sh            # Initialisation de l'instance EC2
-│   └── deploy.sh               # Script de deploiement
-├── docker-compose.prod.yaml    # Compose de production
+│   ├── setup-ec2.sh            # EC2 instance initialization
+│   └── deploy.sh               # Deployment script
+├── docker-compose.prod.yaml    # Production Compose file
 ├── docs/
-│   └── architecture.md         # Details de l'infrastructure AWS
+│   └── architecture.md         # AWS infrastructure details
 └── README.md
 ```
 
-## Guide etape par etape
+## Step-by-Step Guide
 
-### 1. Creer l'instance EC2
+### 1. Create the EC2 Instance
 
-- **AMI** : Amazon Linux 2 (ou Ubuntu 22.04)
-- **Type** : `t2.micro` (free tier) ou `t2.small` pour une app reelle
-- **Key Pair** : Creer ou selectionner une paire de cles SSH
-- **Storage** : 8 Go minimum (20 Go recommande pour Docker)
+- **AMI**: Amazon Linux 2 (or Ubuntu 22.04)
+- **Type**: `t2.micro` (free tier) or `t2.small` for a real app
+- **Key Pair**: Create or select an SSH key pair
+- **Storage**: 8 GB minimum (20 GB recommended for Docker)
 
-### 2. Configurer le Security Group
+### 2. Configure the Security Group
 
-| Rule | Type | Port | Source | Raison |
+| Rule | Type | Port | Source | Reason |
 |------|------|------|--------|--------|
-| SSH | TCP | 22 | Votre IP | Administration |
-| HTTP | TCP | 8080 | 0.0.0.0/0 | Acces a l'application |
-| PostgreSQL | TCP | 5432 | sg-self | Interne uniquement |
+| SSH | TCP | 22 | Your IP | Administration |
+| HTTP | TCP | 8080 | 0.0.0.0/0 | Application access |
+| PostgreSQL | TCP | 5432 | sg-self | Internal only |
 
-**Decisions techniques :**
-- Le port SSH est restreint a votre IP (pas `0.0.0.0/0`) pour limiter la surface d'attaque
-- PostgreSQL n'est accessible que depuis les autres containers du meme security group
-- En production, on ajouterait un Load Balancer devant le port 80/443
+**Technical Decisions:**
+- SSH port is restricted to your IP (not `0.0.0.0/0`) to minimize attack surface
+- PostgreSQL is only accessible from other containers in the same security group
+- In production, you'd add a Load Balancer in front of port 80/443
 
-### 3. Initialiser l'instance
+### 3. Initialize the Instance
 
 ```bash
 ssh -i my-key.pem ec2-user@<EC2_PUBLIC_IP>
-# Puis executer le script d'initialisation :
+# Then run the initialization script:
 bash setup-ec2.sh
 ```
 
-### 4. Deployer l'application
+### 4. Deploy the Application
 
 ```bash
-# Depuis la machine locale ou Jenkins :
+# From local machine or Jenkins:
 scp docker-compose.prod.yaml ec2-user@<EC2_PUBLIC_IP>:/home/ec2-user/
 scp scripts/deploy.sh ec2-user@<EC2_PUBLIC_IP>:/home/ec2-user/
 ssh ec2-user@<EC2_PUBLIC_IP> "bash deploy.sh my-app:1.0.0"
 ```
 
-## Estimation des couts (region eu-central-1)
+## Cost Estimate (eu-central-1 region)
 
-| Ressource | Type | Cout mensuel estime |
-|-----------|------|---------------------|
-| EC2 | t2.micro (free tier) | 0 EUR (1ere annee) |
-| EC2 | t2.small | ~17 EUR |
-| EBS | 20 Go gp3 | ~1.80 EUR |
-| Data Transfer | 10 Go sortant | ~0.90 EUR |
-| **Total** | | **~20 EUR/mois** |
+| Resource | Type | Estimated Monthly Cost |
+|----------|------|------------------------|
+| EC2 | t2.micro (free tier) | $0 (first year) |
+| EC2 | t2.small | ~$19 |
+| EBS | 20 GB gp3 | ~$2 |
+| Data Transfer | 10 GB outbound | ~$1 |
+| **Total** | | **~$22/month** |
 
-## Ce que j'ai appris
+## What I Learned
 
-- Creer et configurer une instance EC2 depuis la console AWS
-- Configurer les Security Groups selon le principe du moindre privilege
-- Se connecter via SSH avec une key pair
-- Installer Docker sur Amazon Linux 2
-- Deployer des containers Docker via SSH depuis Jenkins
-- Gerer les variables d'environnement pour les secrets en production
+- Creating and configuring an EC2 instance from the AWS console
+- Configuring Security Groups following the principle of least privilege
+- Connecting via SSH with a key pair
+- Installing Docker on Amazon Linux 2
+- Deploying Docker containers via SSH from Jenkins
+- Managing environment variables for secrets in production
 
-## Ce que je changerais en production
+## What I Would Change in Production
 
-- Utiliser **Terraform** pour provisionner l'infra (Infrastructure as Code)
-- Remplacer EC2 par **ECS** ou **EKS** pour l'orchestration
-- Ajouter un **Application Load Balancer** avec HTTPS (certificat ACM)
-- Mettre l'instance dans un **private subnet** avec un NAT Gateway
-- Utiliser **AWS Secrets Manager** au lieu de variables d'environnement
-- Configurer **CloudWatch** pour le monitoring et les alertes
+- Use **Terraform** to provision infrastructure (Infrastructure as Code)
+- Replace EC2 with **ECS** or **EKS** for orchestration
+- Add an **Application Load Balancer** with HTTPS (ACM certificate)
+- Place the instance in a **private subnet** with a NAT Gateway
+- Use **AWS Secrets Manager** instead of environment variables
+- Set up **CloudWatch** for monitoring and alerting

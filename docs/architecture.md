@@ -1,4 +1,4 @@
-# Architecture AWS detaillee
+# Detailed AWS Architecture
 
 ## Infrastructure
 
@@ -19,37 +19,37 @@ graph TB
     SG --> EC2
 ```
 
-## Security Group - Regles detaillees
+## Security Group - Detailed Rules
 
 ### Inbound
 
-| Priorite | Protocole | Port | Source | Description |
-|----------|-----------|------|--------|-------------|
-| 1 | TCP | 22 | Mon IP/32 | SSH - restreint a mon IP |
-| 2 | TCP | 8080 | 0.0.0.0/0 | Application web |
+| Priority | Protocol | Port | Source | Description |
+|----------|----------|------|--------|-------------|
+| 1 | TCP | 22 | My IP/32 | SSH - restricted to my IP |
+| 2 | TCP | 8080 | 0.0.0.0/0 | Web application |
 
 ### Outbound
 
-| Protocole | Port | Destination | Description |
-|-----------|------|-------------|-------------|
-| All | All | 0.0.0.0/0 | Sortie vers Internet (Docker pull, yum update) |
+| Protocol | Port | Destination | Description |
+|----------|------|-------------|-------------|
+| All | All | 0.0.0.0/0 | Outbound to Internet (Docker pull, yum update) |
 
-## Choix techniques
+## Technical Decisions
 
-### Pourquoi Amazon Linux 2 ?
-- Optimise pour AWS (meilleure integration avec les services AWS)
-- Leger et rapide au demarrage
-- Support long terme par Amazon
-- `yum` package manager, familier pour les utilisateurs CentOS/RHEL
+### Why Amazon Linux 2?
+- Optimized for AWS (better integration with AWS services)
+- Lightweight and fast to boot
+- Long-term support by Amazon
+- `yum` package manager, familiar to CentOS/RHEL users
 
-### Pourquoi t2.micro ?
-- Eligible au Free Tier AWS (750h/mois pendant 12 mois)
-- Suffisant pour une app de demo (1 vCPU, 1 Go RAM)
-- Pour une vraie app, upgrader vers t3.small ou t3.medium
+### Why t2.micro?
+- Eligible for AWS Free Tier (750h/month for 12 months)
+- Sufficient for a demo app (1 vCPU, 1 GB RAM)
+- For a real app, upgrade to t3.small or t3.medium
 
-### Pourquoi pas un private subnet ?
-- En apprentissage, un public subnet simplifie l'acces SSH et le debugging
-- En production, l'instance devrait etre dans un private subnet avec :
-  - Un bastion host ou AWS Systems Manager pour l'acces SSH
-  - Un NAT Gateway pour la sortie Internet
-  - Un Application Load Balancer dans le public subnet
+### Why not a private subnet?
+- For learning purposes, a public subnet simplifies SSH access and debugging
+- In production, the instance should be in a private subnet with:
+  - A bastion host or AWS Systems Manager for SSH access
+  - A NAT Gateway for outbound Internet access
+  - An Application Load Balancer in the public subnet

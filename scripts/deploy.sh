@@ -1,34 +1,34 @@
 #!/usr/bin/env bash
-# Script de deploiement sur EC2
+# EC2 deployment script
 # Usage: ./deploy.sh <image_name>
-# Exemple: ./deploy.sh rustyhammer/java-app:1.0.3-42
+# Example: ./deploy.sh rustyhammer/java-app:1.0.3-42
 
 set -euo pipefail
 
 IMAGE=$1
 
 if [ -z "$IMAGE" ]; then
-    echo "Erreur: nom de l'image requis"
+    echo "Error: image name required"
     echo "Usage: $0 <image_name>"
     exit 1
 fi
 
-echo "=== Deploiement de $IMAGE ==="
+echo "=== Deploying $IMAGE ==="
 
-# Exporter pour docker-compose
+# Export for docker-compose
 export IMAGE
 
-# Stopper les anciens containers
+# Stop old containers
 docker-compose -f docker-compose.prod.yaml down || true
 
-# Puller la nouvelle image
+# Pull the new image
 docker pull "$IMAGE"
 
-# Lancer les nouveaux containers
+# Start the new containers
 docker-compose -f docker-compose.prod.yaml up --detach
 
-echo "=== Deploiement reussi ==="
+echo "=== Deployment successful ==="
 docker-compose -f docker-compose.prod.yaml ps
 
-# Nettoyer les anciennes images inutilisees
+# Clean up unused old images
 docker image prune -f
